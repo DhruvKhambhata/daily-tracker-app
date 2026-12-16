@@ -94,27 +94,26 @@ export const generateId = (): string => {
 }
 
 export const getTodayString = (): string => {
-  return new Date().toISOString().split("T")[0]
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, "0")
+  const day = String(today.getDate()).padStart(2, "0")
+  return `${today.getFullYear()}-${month}-${day}`
 }
 
 export const calculateStreak = (activityId: string): number => {
-  const logs = getLogsForActivity(activityId).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  const loggedDays = new Set(getLogsForActivity(activityId).map((log) => log.date))
+  const today = getTodayString()
+  const cursor = new Date(`${today}T00:00:00Z`)
 
-  if (logs.length === 0) return 0
+  // Step between calendar dates in UTC so daylight saving cannot change the day count.
+  if (!loggedDays.has(today)) {
+    cursor.setUTCDate(cursor.getUTCDate() - 1)
+  }
 
   let streak = 0
-  const today = new Date()
-
-  for (let i = 0; i < logs.length; i++) {
-    const logDate = new Date(logs[i].date)
-    const expectedDate = new Date(today)
-    expectedDate.setDate(today.getDate() - i)
-
-    if (logDate.toDateString() === expectedDate.toDateString()) {
-      streak++
-    } else {
-      break
-    }
+  while (loggedDays.has(cursor.toISOString().slice(0, 10))) {
+    streak++
+    cursor.setUTCDate(cursor.getUTCDate() - 1)
   }
 
   return streak

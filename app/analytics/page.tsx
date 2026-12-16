@@ -85,14 +85,10 @@ export default function AnalyticsPage() {
   }
 
   const getMonthlyStats = () => {
-    const monthLogs = logs.filter((log) => {
-      const logDate = new Date(log.date)
-      return (
-        logDate.getMonth() === selectedMonth &&
-        logDate.getFullYear() === selectedYear &&
-        (selectedActivity === "all" || log.activityId === selectedActivity)
-      )
-    })
+    const monthPrefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, "0")}-`
+    const monthLogs = logs.filter(
+      (log) => log.date.startsWith(monthPrefix) && (selectedActivity === "all" || log.activityId === selectedActivity),
+    )
 
     const totalDays = getDaysInMonth(selectedMonth, selectedYear)
     const activeDays = new Set(monthLogs.map((log) => log.date)).size
